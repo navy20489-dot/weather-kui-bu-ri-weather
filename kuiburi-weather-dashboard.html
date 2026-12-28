@@ -1,0 +1,741 @@
+<!-- ... existing code ... -->
+                    <div id="lastUpdated" class="text-sm font-medium text-white">--:--:--</div>
+                </div>
+                <button onclick="simulateEvent('saltwater')" class="hidden sm:flex items-center gap-1.5 bg-amber-500/90 hover:bg-amber-500 text-white active:scale-95 transition-all px-3 py-2.5 rounded-xl font-medium text-xs shadow-md cursor-pointer" title="จำลองสถานการณ์น้ำทะเลหนุนรุนแรง">
+                    <i class="ph-bold ph-waves text-base"></i>
+                    <span>จำลองน้ำทะเลหนุน</span>
+                </button>
+                <button onclick="simulateEvent('toxic')" class="hidden sm:flex items-center gap-1.5 bg-rose-600/90 hover:bg-rose-600 text-white active:scale-95 transition-all px-3 py-2.5 rounded-xl font-medium text-xs shadow-md cursor-pointer" title="จำลองสถานการณ์โลหะหนัก/สารพิษตกค้างรั่วไหล">
+                    <i class="ph-bold ph-biohazard text-base"></i>
+                    <span>จำลองสารพิษรั่วไหล</span>
+                </button>
+                <button id="refreshBtn" onclick="simulateNewData()" class="flex items-center gap-2 bg-white text-ocean-900 hover:bg-cyan-50 active:scale-95 transition-all px-4 py-2.5 rounded-xl font-medium text-sm shadow-md cursor-pointer">
+                    <i id="refreshIcon" class="ph-bold ph-arrows-clockwise text-lg"></i>
+                    <span>อัปเดตข้อมูลล่าสุด</span>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Simulation Buttons -->
+        <div class="sm:hidden flex gap-2 px-4 pb-3">
+            <button onclick="simulateEvent('saltwater')" class="flex-1 flex items-center justify-center gap-1.5 bg-amber-500 text-white py-2 rounded-xl font-medium text-xs shadow cursor-pointer">
+                <i class="ph-bold ph-waves"></i> จำลองน้ำทะเลหนุน
+            </button>
+            <button onclick="simulateEvent('toxic')" class="flex-1 flex items-center justify-center gap-1.5 bg-rose-600 text-white py-2 rounded-xl font-medium text-xs shadow cursor-pointer">
+                <i class="ph-bold ph-biohazard"></i> จำลองสารพิษรั่วไหล
+            </button>
+        </div>
+    </header>
+<!-- ... existing code ... -->
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> ดีมาก/ดี (70-100)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> ปานกลาง (50-69)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> เสื่อมโทรม (0-49)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-2 rounded-sm bg-orange-500/70 inline-block border border-orange-600"></span> ระยะรุกตัวน้ำเค็ม</span>
+                    <button onclick="fitMapBounds()" class="ml-1 inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                        <i class="ph-bold ph-arrows-out-simple"></i> ดูทั้งลุ่มน้ำ
+                    </button>
+                </div>
+<!-- ... existing code ... -->
+                        <!-- Salinity & Saltwater Intrusion -->
+                        <div class="col-span-2 bg-gradient-to-r from-ocean-50 to-amber-50/40 rounded-2xl p-3.5 border border-ocean-100">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-semibold text-ocean-900 flex items-center gap-1.5">
+                                        <i class="ph-duotone ph-grains text-lg text-ocean-600"></i>
+                                        น้ำทะเลหนุน / ความเค็ม (Salinity & EC)
+                                    </span>
+                                    <p id="salinityNote" class="text-[11px] text-slate-500 mt-0.5">น้ำจืดสนิท เหมาะแก่การอุปโภคและนิเวศป่าไม้</p>
+                                </div>
+                                <span id="saltIntrusionBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">ปกติ</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-ocean-200/50 text-center">
+                                <div class="bg-white/70 rounded-xl p-1.5">
+                                    <div class="text-[10px] text-slate-500">ความเค็ม</div>
+                                    <div class="font-bold text-ocean-800 text-sm"><span id="valSalinity">0.1</span> <span class="text-[10px] font-normal">ppt</span></div>
+                                </div>
+                                <div class="bg-white/70 rounded-xl p-1.5">
+                                    <div class="text-[10px] text-slate-500">การนำไฟฟ้า (EC)</div>
+                                    <div class="font-bold text-ocean-800 text-sm"><span id="valEC">180</span> <span class="text-[10px] font-normal">µS/cm</span></div>
+                                </div>
+                                <div class="bg-white/70 rounded-xl p-1.5">
+                                    <div class="text-[10px] text-slate-500">ระยะรุกตัว</div>
+                                    <div class="font-bold text-amber-700 text-sm"><span id="valIntrusionKm">0.0</span> <span class="text-[10px] font-normal">กม.</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: 24-Hour Trend Chart -->
+            <div class="lg:col-span-7 card-glass rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col">
+                <div class="flex flex-col gap-2.5 mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                            <i class="ph-duotone ph-chart-line-up text-ocean-600 text-xl"></i>
+                            แนวโน้มคุณภาพน้ำย้อนหลัง 24 ชั่วโมง
+                        </h3>
+                        <p id="chartSubtitle" class="text-xs text-slate-500">สถานี: ต้นน้ำกุยบุรี (แสดงค่า DO และ pH)</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
+                        <button onclick="setChartMetric('do_ph')" id="btnMetricDoPh" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white text-ocean-700 shadow-sm transition cursor-pointer">DO & pH</button>
+                        <button onclick="setChartMetric('wqi')" id="btnMetricWqi" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer">คะแนน WQI</button>
+                        <button onclick="setChartMetric('turb')" id="btnMetricTurb" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer">ความขุ่น (NTU)</button>
+                        <button onclick="setChartMetric('salinity')" id="btnMetricSal" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer">น้ำทะเลหนุน (EC & ppt)</button>
+                        <button onclick="setChartMetric('metals')" id="btnMetricMetals" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer">โลหะหนัก</button>
+                        <button onclick="setChartMetric('residues')" id="btnMetricResidues" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer">สารพิษตกค้าง</button>
+                    </div>
+                </div>
+
+                <div class="relative flex-grow min-h-[280px] w-full">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Heavy Metals & Chemical Residues Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Heavy Metals Panel -->
+            <div class="card-glass rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-start justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-800 flex items-center gap-2">
+                            <i class="ph-duotone ph-atom text-rose-600 text-xl"></i>
+                            การตรวจวัดโลหะหนัก (Heavy Metals)
+                        </h3>
+                        <p class="text-xs text-slate-500">สถานี: <span id="metalsStationName" class="font-medium text-slate-700">ต้นน้ำกุยบุรี</span> • เทียบเกณฑ์มาตรฐานคุณภาพน้ำผิวดิน</p>
+                    </div>
+                    <span id="heavyMetalRiskBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 shrink-0">ปลอดภัย</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3" id="heavyMetalsGrid">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Pesticide & Chemical Residues Panel -->
+            <div class="card-glass rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-start justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-semibold text-slate-800 flex items-center gap-2">
+                            <i class="ph-duotone ph-flask text-purple-600 text-xl"></i>
+                            สารพิษตกค้างและสารเคมีเกษตร (Residues)
+                        </h3>
+                        <p class="text-xs text-slate-500">สถานี: <span id="residuesStationName" class="font-medium text-slate-700">ต้นน้ำกุยบุรี</span> • เฝ้าระวังสารกำจัดศัตรูพืชและไนเตรต</p>
+                    </div>
+                    <span id="residueRiskBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 shrink-0">ปกติ</span>
+                </div>
+                <div class="space-y-3" id="residuesList">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- All Stations Comparison Table -->
+<!-- ... existing code ... -->
+                        <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/70">
+                            <th class="py-3 px-4 rounded-tl-xl">สถานีตรวจวัด</th>
+                            <th class="py-3 px-4 text-center">WQI</th>
+                            <th class="py-3 px-4 text-center">สถานะ</th>
+                            <th class="py-3 px-4 text-right">pH</th>
+                            <th class="py-3 px-4 text-right">DO (mg/L)</th>
+                            <th class="py-3 px-4 text-right">ความขุ่น (NTU)</th>
+                            <th class="py-3 px-4 text-right">ความเค็ม (ppt)</th>
+                            <th class="py-3 px-4 text-center">โลหะหนัก</th>
+                            <th class="py-3 px-4 text-center rounded-tr-xl">สารพิษตกค้าง</th>
+                        </tr>
+<!-- ... existing code ... -->
+        // Initial Data for the 4 Monitoring Stations with real coordinates in Kui Buri
+        let stations = [
+            {
+                id: 0,
+                code: 'KB-01',
+                name: 'ต้นน้ำกุยบุรี',
+                shortName: 'ต้นน้ำกุยบุรี',
+                desc: 'อุทยานแห่งชาติกุยบุรี (พื้นที่ป่าต้นน้ำ)',
+                lat: 12.065,
+                lng: 99.640,
+                icon: 'ph-tree',
+                salinityNote: 'น้ำจืดสนิท คุณภาพเหมาะกับระบบนิเวศป่าต้นน้ำ',
+                ph: 7.3, do: 7.8, turb: 4.5, temp: 24.8, salinity: 0.1, ec: 145, intrusionKm: 0.0,
+                metals: { as: 0.002, hg: 0.0003, cd: 0.0005, pb: 0.004 },
+                residues: { pesticide: 0.005, nitrate: 0.8, ammonia: 0.05 },
+                history: {
+                    do: [7.6, 7.7, 7.7, 7.6, 7.8, 7.9, 8.0, 7.9, 7.8, 7.7, 7.7, 7.8],
+                    ph: [7.2, 7.2, 7.3, 7.2, 7.3, 7.4, 7.4, 7.3, 7.3, 7.2, 7.3, 7.3],
+                    turb: [4.0, 3.8, 4.2, 4.5, 4.8, 5.1, 4.9, 4.6, 4.4, 4.2, 4.3, 4.5],
+                    salinity: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+                    ec: [140, 142, 144, 145, 148, 150, 149, 147, 146, 145, 144, 145],
+                    metals: {
+                        as: [0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002],
+                        hg: [0.0003, 0.0003, 0.0003, 0.0003, 0.0003, 0.0003, 0.0003, 0.0003, 0.0003, 0.0003, 0.0003, 0.0003],
+                        cd: [0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005],
+                        pb: [0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004]
+                    },
+                    residues: {
+                        pesticide: [0.004, 0.004, 0.005, 0.005, 0.005, 0.005, 0.006, 0.005, 0.005, 0.005, 0.005, 0.005],
+                        nitrate: [0.7, 0.7, 0.8, 0.8, 0.8, 0.9, 0.9, 0.8, 0.8, 0.8, 0.8, 0.8],
+                        ammonia: [0.04, 0.04, 0.05, 0.05, 0.05, 0.05, 0.06, 0.05, 0.05, 0.05, 0.05, 0.05]
+                    },
+                    wqi: []
+                }
+            },
+            {
+                id: 1,
+                code: 'KB-02',
+                name: 'อ่างเก็บน้ำยางชุม',
+                shortName: 'อ่างเก็บน้ำยางชุม',
+                desc: 'ต.หาดขาม (จุดกักเก็บน้ำและชลประทานหลัก)',
+                lat: 12.068,
+                lng: 99.718,
+                icon: 'ph-waves',
+                salinityNote: 'น้ำจืดคุณภาพดี เหมาะแก่การชลประทานและอุปโภค',
+                ph: 7.5, do: 6.8, turb: 8.2, temp: 26.5, salinity: 0.2, ec: 295, intrusionKm: 0.0,
+                metals: { as: 0.003, hg: 0.0005, cd: 0.001, pb: 0.008 },
+                residues: { pesticide: 0.018, nitrate: 1.6, ammonia: 0.12 },
+                history: {
+                    do: [6.5, 6.4, 6.3, 6.5, 6.7, 6.9, 7.1, 7.0, 6.9, 6.8, 6.7, 6.8],
+                    ph: [7.4, 7.4, 7.3, 7.4, 7.5, 7.6, 7.6, 7.5, 7.5, 7.4, 7.5, 7.5],
+                    turb: [7.5, 7.8, 8.0, 8.2, 8.5, 9.0, 8.8, 8.4, 8.1, 7.9, 8.0, 8.2],
+                    salinity: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
+                    ec: [280, 285, 290, 292, 298, 305, 302, 299, 296, 295, 294, 295],
+                    metals: {
+                        as: [0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003],
+                        hg: [0.0004, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005, 0.0005],
+                        cd: [0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001],
+                        pb: [0.007, 0.007, 0.008, 0.008, 0.008, 0.009, 0.009, 0.008, 0.008, 0.008, 0.008, 0.008]
+                    },
+                    residues: {
+                        pesticide: [0.015, 0.016, 0.017, 0.018, 0.019, 0.020, 0.021, 0.020, 0.019, 0.018, 0.018, 0.018],
+                        nitrate: [1.4, 1.5, 1.5, 1.6, 1.7, 1.8, 1.8, 1.7, 1.6, 1.6, 1.6, 1.6],
+                        ammonia: [0.10, 0.10, 0.11, 0.12, 0.13, 0.14, 0.13, 0.12, 0.12, 0.12, 0.12, 0.12]
+                    },
+                    wqi: []
+                }
+            },
+            {
+                id: 2,
+                code: 'KB-03',
+                name: 'คลองกุยบุรี (ชุมชน/เกษตรกรรม)',
+                shortName: 'คลองกุยบุรีตอนล่าง',
+                desc: 'พื้นที่ชุมชนและเกษตรกรรม (สับปะรด/สวนปาล์ม)',
+                lat: 12.075,
+                lng: 99.845,
+                icon: 'ph-buildings',
+                salinityNote: 'น้ำจืด อาจมีตะกอนและสารเคมีตกค้างจากพื้นที่เกษตร',
+                ph: 6.8, do: 4.8, turb: 28.4, temp: 28.2, salinity: 0.4, ec: 620, intrusionKm: 1.8,
+                metals: { as: 0.006, hg: 0.0011, cd: 0.0028, pb: 0.022 },
+                residues: { pesticide: 0.042, nitrate: 3.8, ammonia: 0.38 },
+                history: {
+                    do: [5.2, 5.0, 4.9, 4.7, 4.8, 5.1, 5.2, 5.0, 4.9, 4.8, 4.7, 4.8],
+                    ph: [6.9, 6.8, 6.7, 6.7, 6.8, 6.9, 6.9, 6.8, 6.8, 6.7, 6.8, 6.8],
+                    turb: [24.0, 25.5, 27.0, 28.0, 29.5, 31.0, 30.2, 29.0, 28.5, 27.8, 28.0, 28.4],
+                    salinity: [0.3, 0.3, 0.4, 0.4, 0.4, 0.4, 0.5, 0.4, 0.4, 0.4, 0.4, 0.4],
+                    ec: [510, 520, 580, 600, 610, 640, 710, 660, 640, 625, 615, 620],
+                    metals: {
+                        as: [0.005, 0.005, 0.006, 0.006, 0.006, 0.007, 0.007, 0.006, 0.006, 0.006, 0.006, 0.006],
+                        hg: [0.0009, 0.0010, 0.0010, 0.0011, 0.0011, 0.0012, 0.0012, 0.0011, 0.0011, 0.0011, 0.0011, 0.0011],
+                        cd: [0.0022, 0.0024, 0.0025, 0.0026, 0.0028, 0.0030, 0.0031, 0.0029, 0.0028, 0.0028, 0.0028, 0.0028],
+                        pb: [0.018, 0.019, 0.020, 0.021, 0.022, 0.024, 0.025, 0.023, 0.022, 0.022, 0.022, 0.022]
+                    },
+                    residues: {
+                        pesticide: [0.034, 0.036, 0.038, 0.040, 0.043, 0.046, 0.045, 0.044, 0.043, 0.042, 0.042, 0.042],
+                        nitrate: [3.2, 3.3, 3.5, 3.6, 3.8, 4.1, 4.0, 3.9, 3.8, 3.8, 3.8, 3.8],
+                        ammonia: [0.30, 0.32, 0.34, 0.35, 0.38, 0.41, 0.40, 0.39, 0.38, 0.38, 0.38, 0.38]
+                    },
+                    wqi: []
+                }
+            },
+            {
+                id: 3,
+                code: 'KB-04',
+                name: 'ปากอ่าวกุยบุรี (อ่าวไทย)',
+                shortName: 'ปากอ่าว/อ่าวไทย',
+                desc: 'พื้นที่น้ำกร่อย ป่าชายเลน และชายฝั่งทะเลอ่าวไทย',
+                lat: 12.088,
+                lng: 99.972,
+                icon: 'ph-anchor',
+                salinityNote: 'พื้นที่น้ำกร่อย ความเค็มแปรผันตามระดับน้ำขึ้น-น้ำลง',
+                ph: 7.9, do: 6.2, turb: 16.5, temp: 29.1, salinity: 18.5, ec: 28400, intrusionKm: 4.5,
+                metals: { as: 0.004, hg: 0.0008, cd: 0.0018, pb: 0.015 },
+                residues: { pesticide: 0.025, nitrate: 2.2, ammonia: 0.21 },
+                history: {
+                    do: [6.0, 5.9, 6.1, 6.2, 6.3, 6.4, 6.5, 6.3, 6.2, 6.1, 6.0, 6.2],
+                    ph: [7.8, 7.8, 7.9, 7.9, 7.9, 8.0, 8.0, 7.9, 7.9, 7.8, 7.9, 7.9],
+                    turb: [15.0, 14.5, 16.0, 17.5, 18.0, 17.2, 16.8, 16.0, 15.5, 16.2, 16.4, 16.5],
+                    salinity: [16.2, 14.5, 12.8, 15.0, 18.4, 22.1, 24.0, 22.5, 19.8, 17.6, 17.0, 18.5],
+                    ec: [24800, 22200, 19600, 23000, 28200, 33900, 36800, 34500, 30400, 27000, 26100, 28400],
+                    metals: {
+                        as: [0.004, 0.004, 0.004, 0.004, 0.004, 0.005, 0.005, 0.004, 0.004, 0.004, 0.004, 0.004],
+                        hg: [0.0007, 0.0007, 0.0008, 0.0008, 0.0008, 0.0009, 0.0009, 0.0008, 0.0008, 0.0008, 0.0008, 0.0008],
+                        cd: [0.0015, 0.0016, 0.0017, 0.0018, 0.0018, 0.0019, 0.0019, 0.0018, 0.0018, 0.0018, 0.0018, 0.0018],
+                        pb: [0.013, 0.014, 0.014, 0.015, 0.015, 0.016, 0.016, 0.015, 0.015, 0.015, 0.015, 0.015]
+                    },
+                    residues: {
+                        pesticide: [0.022, 0.022, 0.024, 0.025, 0.026, 0.028, 0.027, 0.026, 0.025, 0.025, 0.025, 0.025],
+                        nitrate: [2.0, 2.0, 2.1, 2.2, 2.3, 2.4, 2.3, 2.2, 2.2, 2.2, 2.2, 2.2],
+                        ammonia: [0.19, 0.19, 0.20, 0.21, 0.22, 0.23, 0.22, 0.21, 0.21, 0.21, 0.21, 0.21]
+                    },
+                    wqi: []
+                }
+            }
+        ];
+
+        // Surface water quality standards for Heavy Metals & Chemical Residues
+        const STANDARDS = {
+            metals: {
+                as: { label: 'สารหนู (As)', max: 0.01, unit: 'mg/L' },
+                hg: { label: 'ปรอท (Hg)', max: 0.002, unit: 'mg/L' },
+                cd: { label: 'แคดเมียม (Cd)', max: 0.005, unit: 'mg/L' },
+                pb: { label: 'ตะกั่ว (Pb)', max: 0.05, unit: 'mg/L' }
+            },
+            residues: {
+                pesticide: { label: 'สารกำจัดศัตรูพืช (Organophosphate/Carbamate)', max: 0.05, unit: 'mg/L' },
+                nitrate: { label: 'ไนเตรต (NO₃⁻)', max: 5.0, unit: 'mg/L' },
+                ammonia: { label: 'แอมโมเนีย (NH₃-N)', max: 0.5, unit: 'mg/L' }
+            }
+        };
+
+        let selectedStationId = 0;
+        let currentChartMetric = 'do_ph';
+        let trendChartInstance = null;
+        let alertDismissed = false;
+
+        // Leaflet map variables
+        let map = null;
+        let mapMarkers = [];
+        let riverPolyline = null;
+        let saltwaterWedgeLayer = null;
+        let saltwaterCircleLayer = null;
+
+        // Check if station has any heavy metal exceedance
+        function getHeavyMetalStatus(st) {
+            const exceeded = [];
+            Object.keys(STANDARDS.metals).forEach(k => {
+                if (st.metals[k] > STANDARDS.metals[k].max) exceeded.push(STANDARDS.metals[k].label);
+            });
+            return {
+                isSafe: exceeded.length === 0,
+                exceeded,
+                label: exceeded.length === 0 ? 'ปลอดภัย' : `เกินเกณฑ์ (${exceeded.length})`,
+                badgeClass: exceeded.length === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700 font-bold'
+            };
+        }
+
+        // Check if station has elevated/exceeded chemical residues
+        function getResidueStatus(st) {
+            const exceeded = [];
+            const warning = [];
+            Object.keys(STANDARDS.residues).forEach(k => {
+                const ratio = st.residues[k] / STANDARDS.residues[k].max;
+                if (ratio > 1.0) exceeded.push(STANDARDS.residues[k].label);
+                else if (ratio >= 0.75) warning.push(STANDARDS.residues[k].label);
+            });
+            if (exceeded.length > 0) {
+                return { level: 'danger', label: 'เกินเกณฑ์', badgeClass: 'bg-red-100 text-red-700 font-bold', exceeded };
+            }
+            if (warning.length > 0) {
+                return { level: 'warning', label: 'เฝ้าระวัง', badgeClass: 'bg-amber-100 text-amber-700 font-bold', exceeded: [] };
+            }
+            return { level: 'normal', label: 'ปกติ', badgeClass: 'bg-emerald-100 text-emerald-700', exceeded: [] };
+        }
+
+        // Saltwater intrusion status
+        function getSaltIntrusionStatus(st) {
+            if (st.id === 3) {
+                if (st.salinity > 25) return { label: 'น้ำเค็มรุกล้ำรุนแรง', badgeClass: 'bg-red-100 text-red-700', level: 'danger' };
+                if (st.salinity > 20) return { label: 'เฝ้าระวังน้ำทะเลหนุน', badgeClass: 'bg-amber-100 text-amber-700', level: 'warning' };
+                return { label: 'ปกติ (น้ำกร่อย)', badgeClass: 'bg-emerald-100 text-emerald-700', level: 'normal' };
+            }
+            if (st.salinity > 1.0 || st.intrusionKm >= 5.0) return { label: 'น้ำเค็มรุกล้ำ', badgeClass: 'bg-red-100 text-red-700', level: 'danger' };
+            if (st.salinity > 0.5 || st.intrusionKm >= 2.5) return { label: 'เฝ้าระวัง', badgeClass: 'bg-amber-100 text-amber-700', level: 'warning' };
+            return { label: 'ปกติ', badgeClass: 'bg-emerald-100 text-emerald-700', level: 'normal' };
+        }
+
+        // Calculate Water Quality Index (WQI: 0-100) including penalty for Heavy Metals & Residues
+        function calculateWQI(ph, doVal, turb, salinity, isEstuary = false, metals = null, residues = null) {
+            // ... existing code ...
+            const baseWqi = (doScore * 0.40) + (phScore * 0.25) + (turbScore * 0.20) + (salScore * 0.15);
+
+            // Penalty for toxic contamination (Heavy metals & Chemical residues)
+            let penalty = 0;
+            if (metals) {
+                Object.keys(STANDARDS.metals).forEach(k => {
+                    if (metals[k] > STANDARDS.metals[k].max) penalty += 15;
+                });
+            }
+            if (residues) {
+                Object.keys(STANDARDS.residues).forEach(k => {
+                    if (residues[k] > STANDARDS.residues[k].max) penalty += 10;
+                });
+            }
+
+            return Math.round(clamp(baseWqi - penalty, 0, 100));
+        }
+
+        // Pre-compute initial WQI history for all stations
+        function initializeWqiHistories() {
+            stations.forEach(st => {
+                const isEstuary = st.id === 3;
+                st.wqi = calculateWQI(st.ph, st.do, st.turb, st.salinity, isEstuary, st.metals, st.residues);
+                st.history.wqi = st.history.do.map((doVal, i) =>
+                    calculateWQI(st.history.ph[i], doVal, st.history.turb[i], st.history.salinity[i], isEstuary, st.metals, st.residues)
+                );
+            });
+        }
+<!-- ... existing code ... -->
+        // Simulate new real-time data when button is clicked
+        function simulateNewData() {
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('animate-spin');
+            alertDismissed = false;
+
+            setTimeout(() => {
+                const triggerWarning = Math.random() < 0.45;
+
+                stations.forEach((st, idx) => {
+                    let newDo = clamp(st.do + randomDelta(-0.6, 0.6), 2.5, 9.5);
+                    let newPh = clamp(st.ph + randomDelta(-0.3, 0.3), 5.6, 9.3);
+                    let newTurb = clamp(st.turb + randomDelta(-3.5, 4.0), 2.0, 48.0);
+                    let newTemp = clamp(st.temp + randomDelta(-0.7, 0.7), 22.0, 33.0);
+                    let newSal = st.id === 3
+                        ? clamp(st.salinity + randomDelta(-2.5, 2.5), 8.0, 32.0)
+                        : clamp(st.salinity + randomDelta(-0.08, 0.12), 0.1, 2.2);
+
+                    if (triggerWarning && idx === 2) {
+                        newDo = parseFloat(randomDelta(2.8, 3.8).toFixed(1));
+                        newTurb = parseFloat(randomDelta(32.0, 42.0).toFixed(1));
+                    }
+
+                    st.do = parseFloat(newDo.toFixed(1));
+                    st.ph = parseFloat(newPh.toFixed(1));
+                    st.turb = parseFloat(newTurb.toFixed(1));
+                    st.temp = parseFloat(newTemp.toFixed(1));
+                    st.salinity = parseFloat(newSal.toFixed(1));
+                    st.ec = Math.round(st.salinity * 1530 + randomDelta(-40, 40));
+                    st.intrusionKm = st.id === 3
+                        ? parseFloat(clamp(st.salinity * 0.28, 1.5, 14.0).toFixed(1))
+                        : (st.id === 2 ? parseFloat(clamp(st.salinity * 3.5, 0.5, 12.0).toFixed(1)) : 0.0);
+
+                    // Slight variation in metals & residues
+                    st.metals.as = parseFloat(clamp(st.metals.as + randomDelta(-0.001, 0.0015), 0.001, 0.025).toFixed(4));
+                    st.metals.hg = parseFloat(clamp(st.metals.hg + randomDelta(-0.0002, 0.0003), 0.0002, 0.005).toFixed(4));
+                    st.metals.cd = parseFloat(clamp(st.metals.cd + randomDelta(-0.0004, 0.0006), 0.0004, 0.012).toFixed(4));
+                    st.metals.pb = parseFloat(clamp(st.metals.pb + randomDelta(-0.003, 0.004), 0.002, 0.09).toFixed(4));
+
+                    st.residues.pesticide = parseFloat(clamp(st.residues.pesticide + randomDelta(-0.005, 0.007), 0.002, 0.12).toFixed(3));
+                    st.residues.nitrate = parseFloat(clamp(st.residues.nitrate + randomDelta(-0.3, 0.4), 0.5, 8.5).toFixed(1));
+                    st.residues.ammonia = parseFloat(clamp(st.residues.ammonia + randomDelta(-0.04, 0.05), 0.03, 1.1).toFixed(2));
+
+                    st.wqi = calculateWQI(st.ph, st.do, st.turb, st.salinity, st.id === 3, st.metals, st.residues);
+
+                    // Shift 24h histories
+                    st.history.do.shift(); st.history.do.push(st.do);
+                    st.history.ph.shift(); st.history.ph.push(st.ph);
+                    st.history.turb.shift(); st.history.turb.push(st.turb);
+                    st.history.salinity.shift(); st.history.salinity.push(st.salinity);
+                    st.history.ec.shift(); st.history.ec.push(st.ec);
+                    st.history.wqi.shift(); st.history.wqi.push(st.wqi);
+                    ['as', 'hg', 'cd', 'pb'].forEach(k => { st.history.metals[k].shift(); st.history.metals[k].push(st.metals[k]); });
+                    ['pesticide', 'nitrate', 'ammonia'].forEach(k => { st.history.residues[k].shift(); st.history.residues[k].push(st.residues[k]); });
+                });
+
+                renderAll();
+                updateTimestamp();
+                icon.classList.remove('animate-spin');
+            }, 350);
+        }
+
+        // Simulate specific emergency scenarios for testing
+        function simulateEvent(type) {
+            alertDismissed = false;
+            if (type === 'saltwater') {
+                // High saltwater intrusion from Gulf of Thailand into lower Kui Buri canal
+                const kb4 = stations[3];
+                const kb3 = stations[2];
+                kb4.salinity = 29.8; kb4.ec = 45600; kb4.intrusionKm = 11.5;
+                kb3.salinity = 2.6; kb3.ec = 3980; kb3.intrusionKm = 8.4;
+                [kb3, kb4].forEach(st => {
+                    st.wqi = calculateWQI(st.ph, st.do, st.turb, st.salinity, st.id === 3, st.metals, st.residues);
+                    st.history.salinity.shift(); st.history.salinity.push(st.salinity);
+                    st.history.ec.shift(); st.history.ec.push(st.ec);
+                    st.history.wqi.shift(); st.history.wqi.push(st.wqi);
+                });
+                selectStation(2, true);
+                setChartMetric('salinity');
+            } else if (type === 'toxic') {
+                // Heavy metal & pesticide spill at agricultural/community zone KB-03
+                const kb3 = stations[2];
+                kb3.metals = { as: 0.018, hg: 0.0034, cd: 0.0085, pb: 0.068 };
+                kb3.residues = { pesticide: 0.095, nitrate: 6.4, ammonia: 0.85 };
+                kb3.do = 3.2;
+                kb3.wqi = calculateWQI(kb3.ph, kb3.do, kb3.turb, kb3.salinity, false, kb3.metals, kb3.residues);
+                kb3.history.wqi.shift(); kb3.history.wqi.push(kb3.wqi);
+                ['as', 'hg', 'cd', 'pb'].forEach(k => { kb3.history.metals[k].shift(); kb3.history.metals[k].push(kb3.metals[k]); });
+                ['pesticide', 'nitrate', 'ammonia'].forEach(k => { kb3.history.residues[k].shift(); kb3.history.residues[k].push(kb3.residues[k]); });
+                selectStation(2, true);
+                setChartMetric('metals');
+            }
+            updateTimestamp();
+        }
+
+        // Check alerts and display/hide alert box
+        function checkAlerts() {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertList = document.getElementById('alertList');
+            const warnings = [];
+
+            stations.forEach(st => {
+                if (st.wqi < 50) {
+                    warnings.push(`<strong>${st.name} (${st.code})</strong>: ดัชนีคุณภาพน้ำ (WQI) ต่ำกว่าเกณฑ์ (${st.wqi} คะแนน &lt; 50)`);
+                }
+                if (st.do < 4.0) {
+                    warnings.push(`<strong>${st.name} (${st.code})</strong>: ค่าออกซิเจนละลายในน้ำ (DO) ต่ำกว่าเกณฑ์ (${st.do} mg/L)`);
+                }
+                if (st.ph < 6.5 || st.ph > 8.5) {
+                    warnings.push(`<strong>${st.name} (${st.code})</strong>: ค่า pH ผิดปกติ (${st.ph} นอกช่วง 6.5 - 8.5)`);
+                }
+                const saltSt = getSaltIntrusionStatus(st);
+                if (saltSt.level === 'danger') {
+                    warnings.push(`<strong>${st.name} (${st.code})</strong>: ตรวจพบ${saltSt.label} (ความเค็ม ${st.salinity} ppt / ระยะรุกตัว ${st.intrusionKm} กม.)`);
+                }
+                const metalSt = getHeavyMetalStatus(st);
+                if (!metalSt.isSafe) {
+                    warnings.push(`<strong>${st.name} (${st.code})</strong>: พบโลหะหนักเกินมาตรฐาน (${metalSt.exceeded.join(', ')})`);
+                }
+                const resSt = getResidueStatus(st);
+                if (resSt.level === 'danger') {
+                    warnings.push(`<strong>${st.name} (${st.code})</strong>: พบสารพิษตกค้างเกินมาตรฐาน (${resSt.exceeded.join(', ')})`);
+                }
+            });
+
+            if (warnings.length > 0 && !alertDismissed) {
+                alertList.innerHTML = warnings.map(w => `<li>${w}</li>`).join('');
+                alertContainer.classList.remove('hidden');
+            } else {
+                alertContainer.classList.add('hidden');
+            }
+        }
+<!-- ... existing code ... -->
+        // Update Leaflet markers and Saltwater Intrusion Wedge layer
+        function updateMapMarkers() {
+            if (!map || mapMarkers.length === 0) return;
+            stations.forEach((st, idx) => {
+                const status = getStationStatus(st);
+                const marker = mapMarkers[idx];
+                marker.setIcon(createStationDivIcon(idx, status.colorHex, idx === selectedStationId));
+                marker.setPopupContent(buildPopupHtml(st));
+            });
+
+            // Remove old saltwater wedge layers
+            if (saltwaterWedgeLayer) map.removeLayer(saltwaterWedgeLayer);
+            if (saltwaterCircleLayer) map.removeLayer(saltwaterCircleLayer);
+
+            // Calculate wedge penetration from estuary (KB-04) toward KB-03 based on salinity
+            const kb4 = stations[3];
+            const kb3 = stations[2];
+            const intrusionRatio = clamp(kb4.intrusionKm / 12.0, 0.15, 1.0);
+            const wedgeEndLat = kb4.lat + (kb3.lat - kb4.lat) * intrusionRatio;
+            const wedgeEndLng = kb4.lng + (kb3.lng - kb4.lng) * intrusionRatio;
+            const isSevere = kb4.salinity > 25 || kb3.salinity > 1.0;
+
+            saltwaterWedgeLayer = L.polyline(
+                [[kb4.lat, kb4.lng], [wedgeEndLat, wedgeEndLng]],
+                {
+                    color: isSevere ? '#dc2626' : '#f97316',
+                    weight: isSevere ? 14 : 10,
+                    opacity: 0.45,
+                    lineCap: 'round'
+                }
+            ).addTo(map);
+            saltwaterWedgeLayer.bindTooltip(`ระยะน้ำทะเลหนุน: ~${kb4.intrusionKm} กม. (${kb4.salinity} ppt)`, { sticky: true });
+
+            saltwaterCircleLayer = L.circle([kb4.lat, kb4.lng], {
+                radius: Math.max(800, kb4.intrusionKm * 320),
+                color: isSevere ? '#dc2626' : '#f97316',
+                fillColor: isSevere ? '#ef4444' : '#fb923c',
+                fillOpacity: 0.16,
+                weight: 1.5
+            }).addTo(map);
+        }
+<!-- ... existing code ... -->
+                // Build comparison table row
+                const metalSt = getHeavyMetalStatus(st);
+                const resSt = getResidueStatus(st);
+                tableHtml += `
+                    <tr onclick="selectStation(${idx}, true)" class="hover:bg-ocean-50/50 cursor-pointer transition ${isSelected ? 'bg-ocean-50/40' : ''}">
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-800">${st.name}</div>
+                            <div class="text-xs text-slate-400">${st.code} • ${st.lat.toFixed(3)}, ${st.lng.toFixed(3)}</div>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="font-bold text-sm" style="color: ${status.colorHex};">${st.wqi}</span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${status.badgeClass}">
+                                ${status.shortLabel}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-medium ${st.ph < 6.5 || st.ph > 8.5 ? 'text-red-600 font-bold' : 'text-slate-700'}">${st.ph.toFixed(1)}</td>
+                        <td class="py-3 px-4 text-right font-medium ${st.do < 4.0 ? 'text-red-600 font-bold' : 'text-slate-700'}">${st.do.toFixed(1)}</td>
+                        <td class="py-3 px-4 text-right font-medium text-slate-700">${st.turb.toFixed(1)}</td>
+                        <td class="py-3 px-4 text-right font-medium text-ocean-700">${st.salinity.toFixed(1)}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] ${metalSt.badgeClass}">${metalSt.label}</span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] ${resSt.badgeClass}">${resSt.label}</span>
+                        </td>
+                    </tr>
+                `;
+<!-- ... existing code ... -->
+            document.getElementById('valTurb').textContent = st.turb.toFixed(1);
+            document.getElementById('valTemp').textContent = st.temp.toFixed(1);
+            document.getElementById('valSalinity').textContent = st.salinity.toFixed(1);
+            document.getElementById('valEC').textContent = st.ec.toLocaleString('th-TH');
+            document.getElementById('valIntrusionKm').textContent = st.intrusionKm.toFixed(1);
+            document.getElementById('salinityNote').textContent = st.salinityNote;
+
+            const saltSt = getSaltIntrusionStatus(st);
+            const saltBadge = document.getElementById('saltIntrusionBadge');
+            saltBadge.textContent = saltSt.label;
+            saltBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${saltSt.badgeClass}`;
+
+            // Render Heavy Metals Panel
+            document.getElementById('metalsStationName').textContent = st.name;
+            const metalSt = getHeavyMetalStatus(st);
+            const metalRiskBadge = document.getElementById('heavyMetalRiskBadge');
+            metalRiskBadge.textContent = metalSt.label;
+            metalRiskBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${metalSt.badgeClass}`;
+
+            const metalsGrid = document.getElementById('heavyMetalsGrid');
+            metalsGrid.innerHTML = Object.keys(STANDARDS.metals).map(k => {
+                const std = STANDARDS.metals[k];
+                const val = st.metals[k];
+                const pct = Math.min((val / std.max) * 100, 100);
+                const isOver = val > std.max;
+                return `
+                    <div class="rounded-2xl p-3 border ${isOver ? 'bg-red-50/70 border-red-200' : 'bg-slate-50/80 border-slate-200/70'}">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-700">${std.label}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isOver ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-700'}">${isOver ? 'เกินเกณฑ์' : 'ปลอดภัย'}</span>
+                        </div>
+                        <div class="text-lg font-bold ${isOver ? 'text-red-700' : 'text-slate-800'}">${val.toFixed(4)} <span class="text-[10px] font-normal text-slate-500">${std.unit}</span></div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+                            <div class="h-full rounded-full ${isOver ? 'bg-red-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-1">มาตรฐาน ≤ ${std.max} ${std.unit}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Chemical Residues Panel
+            document.getElementById('residuesStationName').textContent = st.name;
+            const resSt = getResidueStatus(st);
+            const resRiskBadge = document.getElementById('residueRiskBadge');
+            resRiskBadge.textContent = resSt.label;
+            resRiskBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${resSt.badgeClass}`;
+
+            const residuesList = document.getElementById('residuesList');
+            residuesList.innerHTML = Object.keys(STANDARDS.residues).map(k => {
+                const std = STANDARDS.residues[k];
+                const val = st.residues[k];
+                const pct = Math.min((val / std.max) * 100, 100);
+                const isOver = val > std.max;
+                const isWarn = !isOver && (val / std.max) >= 0.75;
+                const barColor = isOver ? 'bg-red-500' : (isWarn ? 'bg-amber-500' : 'bg-purple-500');
+                const pill = isOver
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">เกินเกณฑ์</span>'
+                    : (isWarn ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">เฝ้าระวัง</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ปกติ</span>');
+                return `
+                    <div class="rounded-2xl p-3 border ${isOver ? 'bg-red-50/70 border-red-200' : 'bg-slate-50/80 border-slate-200/70'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-700">${std.label}</span>
+                            ${pill}
+                        </div>
+                        <div class="flex items-baseline justify-between mt-1">
+                            <span class="text-lg font-bold ${isOver ? 'text-red-700' : 'text-slate-800'}">${val} <span class="text-xs font-normal text-slate-500">${std.unit}</span></span>
+                            <span class="text-[11px] text-slate-400">มาตรฐาน ≤ ${std.max} ${std.unit}</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2">
+                            <div class="h-full rounded-full transition-all duration-500 ${barColor}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+<!-- ... existing code ... -->
+        // Switch chart metric view
+        function setChartMetric(metric) {
+            currentChartMetric = metric;
+            const btns = {
+                do_ph: document.getElementById('btnMetricDoPh'),
+                wqi: document.getElementById('btnMetricWqi'),
+                turb: document.getElementById('btnMetricTurb'),
+                salinity: document.getElementById('btnMetricSal'),
+                metals: document.getElementById('btnMetricMetals'),
+                residues: document.getElementById('btnMetricResidues')
+            };
+            Object.keys(btns).forEach(k => {
+                if (k === metric) {
+                    btns[k].className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white text-ocean-700 shadow-sm transition cursor-pointer';
+                } else {
+                    btns[k].className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer';
+                }
+            });
+            renderChart();
+        }
+<!-- ... existing code ... -->
+            } else if (currentChartMetric === 'salinity') {
+                subtitleText += ' (แสดงค่าน้ำทะเลหนุน: ความเค็ม ppt และค่าการนำไฟฟ้า EC µS/cm)';
+                datasets = [
+                    {
+                        label: 'ความเค็ม (ppt)',
+                        data: st.history.salinity,
+                        borderColor: '#0369a1',
+                        backgroundColor: 'rgba(3, 105, 161, 0.14)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'ค่าการนำไฟฟ้า EC (µS/cm)',
+                        data: st.history.ec,
+                        borderColor: '#ea580c',
+                        borderWidth: 2,
+                        borderDash: [5, 4],
+                        tension: 0.35,
+                        fill: false,
+                        yAxisID: 'y1'
+                    }
+                ];
+                scales = {
+                    y: { beginAtZero: true, position: 'left', grid: { color: 'rgba(148, 163, 184, 0.15)' }, title: { display: true, text: 'ความเค็ม (ppt)', font: { size: 11 } } },
+                    y1: { beginAtZero: true, position: 'right', grid: { display: false }, title: { display: true, text: 'EC (µS/cm)', font: { size: 11 } } },
+                    x: { grid: { display: false } }
+                };
+            } else if (currentChartMetric === 'metals') {
+                subtitleText += ' (แสดงแนวโน้มโลหะหนัก As, Hg, Cd, Pb ในหน่วย mg/L)';
+                datasets = [
+                    { label: 'As (≤0.01)', data: st.history.metals.as, borderColor: '#dc2626', borderWidth: 2, tension: 0.3 },
+                    { label: 'Hg (≤0.002)', data: st.history.metals.hg, borderColor: '#7c3aed', borderWidth: 2, tension: 0.3 },
+                    { label: 'Cd (≤0.005)', data: st.history.metals.cd, borderColor: '#d97706', borderWidth: 2, tension: 0.3 },
+                    { label: 'Pb (≤0.05)', data: st.history.metals.pb, borderColor: '#0f172a', borderWidth: 2, tension: 0.3 }
+                ];
+                scales = {
+                    y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.15)' }, title: { display: true, text: 'ความเข้มข้น (mg/L)', font: { size: 11 } } },
+                    x: { grid: { display: false } }
+                };
+            } else if (currentChartMetric === 'residues') {
+                subtitleText += ' (แสดงแนวโน้มสารพิษตกค้างและสารเคมีเกษตร mg/L)';
+                datasets = [
+                    { label: 'สารกำจัดศัตรูพืช (≤0.05)', data: st.history.residues.pesticide, borderColor: '#9333ea', borderWidth: 2.5, tension: 0.3, yAxisID: 'y' },
+                    { label: 'แอมโมเนีย NH₃-N (≤0.5)', data: st.history.residues.ammonia, borderColor: '#e11d48', borderWidth: 2, borderDash: [4, 4], tension: 0.3, yAxisID: 'y' },
+                    { label: 'ไนเตรต NO₃⁻ (≤5.0)', data: st.history.residues.nitrate, borderColor: '#0284c7', borderWidth: 2, tension: 0.3, yAxisID: 'y1' }
+                ];
+                scales = {
+                    y: { beginAtZero: true, position: 'left', grid: { color: 'rgba(148, 163, 184, 0.15)' }, title: { display: true, text: 'Pesticide / NH₃-N (mg/L)', font: { size: 11 } } },
+                    y1: { beginAtZero: true, position: 'right', grid: { display: false }, title: { display: true, text: 'ไนเตรต NO₃⁻ (mg/L)', font: { size: 11 } } },
+                    x: { grid: { display: false } }
+                };
+            }
+<!-- ... existing code ... -->
